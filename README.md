@@ -5,7 +5,46 @@
 [![OpenGL ES](https://img.shields.io/badge/Graphics-OpenGL%20ES%202.0-red.svg)](https://www.khronos.org/opengles/)
 [![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-brightgreen.svg)](https://developer.android.com/jetpack/compose)
 
-An advanced Android application for 3D construction site visualization, surface annotation, and robotic arm control with intuitive gesture-based interactions.
+An advanced Android application for 3D construction site visualization, annotation, and robotic arm control with intuitive gesture-based interactions.
+
+## 🎯 Development Approach
+
+### Core Philosophy
+Built with **clean architecture**, **performance optimization**, and **intuitive UX** as guiding principles.
+
+### Problem-Solving Methodology
+
+**My Approach to Finding Solutions:**
+
+1. **Understand the Core Problem**
+   - Break down complex requirements into smaller, manageable pieces
+   - Identify the root cause rather than treating symptoms  
+   - Research existing solutions and best practices in the domain
+
+2. **Design Before Implementation**
+   - Sketch out data flow and system architecture
+   - Choose technologies that fit the problem, not just trends
+
+3. **Iterative Development**
+   - Start with the simplest working solution
+   - Test early and test often
+   - Refine based on real-world usage and user feedback
+
+4. **Performance Mindset**
+   - Profile before optimizing - measure, don't guess
+   - Focus on bottlenecks that actually matter
+   - Balance performance gains with code readability
+
+### How I Solved Key Challenges
+
+| Challenge | My Thought Process | Solution Implemented |
+|-----------|-------------------|---------------------|
+| **Accurate surface selection** | 2D touch needs to map to 3D surface → Ray casting is the standard approach → But single point can miss or be inaccurate → Sample multiple points for robustness | Ray casting + 5×5 grid sampling for reliable detection |
+| **Smooth camera rotation** | Direct angle updates cause jerky movement → Need smooth interpolation → But angles wrap at 360° causing jumps → Must normalize angles properly | Angle wrapping (-180° to 180°) + smooth interpolation |
+| **Complex joint visualization** | Robot has 6 joints in a kinematic chain → Each joint affects all subsequent joints → Robotics uses DH parameters as standard → Implement cascading transforms | DH parameter-based forward kinematics with matrix chains |
+| **UI state coordination** | Multiple panels need to stay synchronized → Separate toggles confuse users → Users want simple, unified control → Need single source of truth | Unified toggle button + Compose state hoisting pattern |
+| **Annotation persistence** | 3D coordinates need reliable storage → Could use multiple database columns → But need flexibility for future shapes → JSON allows schema evolution | JSON serialization + Room type converters |
+| **Random annotation shapes** | Convex hull algorithm creating irregular polygons → But we're saving exactly 4 corners → Don't need complex computation → Use corners directly | Direct 4-corner rectangle rendering (GL_TRIANGLE_FAN) |
 
 ## Features
 
@@ -14,11 +53,10 @@ An advanced Android application for 3D construction site visualization, surface 
 #### 1. 3D Room Visualization
 - **PLY Model Rendering**: High-performance point cloud rendering of construction site rooms
 - **Advanced Camera Controls**: 
-  - **360° Rotation**: Full rotation in all directions with no gimbal lock
+  - **360° Rotation**: Full rotation in all directions
   - **Pan**: Smooth camera panning with D-pad or touch gestures
-  - **Zoom**: Pinch-to-zoom with configurable limits (-20 to -2 units)
+  - **Zoom**: Pinch-to-zoom with configurable limits
   - **Reset**: Double-tap or button to return to original view
-  - **Momentum**: Fling gestures with natural deceleration
 - **OpenGL ES 2.0**: Custom shaders with depth testing and proper lighting
 - **Gesture Recognition**: Multi-touch support with intuitive controls
 
@@ -39,13 +77,13 @@ An advanced Android application for 3D construction site visualization, surface 
   - Clean UI without persistent counters
 
 #### 3. Advanced Robot Control System
-- **Robot Model**: UR10e-inspired 6-DOF robotic arm with realistic proportions
+- **Robot Model**: UR10e-inspired robotic arm with realistic proportions
 - **Interactive Controls**:
   - **Movement D-Pad**: Precise XYZ positioning with reversed intuitive controls
   - **Rotation Controls**: 15° incremental rotation with live angle display
   - **Reset Function**: One-click return to default pose and position
 - **Joint Manipulation**:
-  - **6 Revolute Joints**: Individual control for each joint
+  - **Revolute Joints**: Individual control for each joint
   - **Compact Panel**: Draggable joint control panel with sliders
   - **Real-time Updates**: Immediate visual feedback on joint changes
   - **Angle Display**: Live degree readout for each joint
@@ -136,7 +174,6 @@ app/src/main/res/
 ## Setup Instructions
 
 ### Prerequisites
-- Android Studio Hedgehog (2023.1.1) or later
 - Android SDK 24 or higher
 - Kotlin 1.9.0 or higher
 
@@ -144,7 +181,7 @@ app/src/main/res/
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/princemaurya002/Robot_Operator
    cd RobotOperator
    ```
 
@@ -238,35 +275,28 @@ Control and manipulate the robotic arm.
 
 ## Technical Decisions
 
-### 1. OpenGL ES 2.0 vs 3.0
-**Decision**: Use OpenGL ES 2.0
-**Reasoning**: 
-- Wider device compatibility
-- Sufficient for current requirements
-- Simpler shader model
-
-### 2. Point Cloud vs Mesh Rendering
+### 1. Point Cloud vs Mesh Rendering
 **Decision**: Point cloud rendering for room, mesh for robot
 **Reasoning**:
 - PLY files are naturally point clouds
 - Faster rendering for large datasets
 - Robot needs solid geometry for better visualization
 
-### 3. Local vs Model Space Coordinates
+### 2. Local vs Model Space Coordinates
 **Decision**: Store annotations in model space
 **Reasoning**:
 - Independent of camera position
 - Consistent across sessions
 - Easier to transform
 
-### 4. Annotation Storage Format
+### 3. Annotation Storage Format
 **Decision**: JSON array of 3D points
 **Reasoning**:
 - Flexible for different selection shapes
 - Human-readable for debugging
 - Easy to extend
 
-### 5. Simplified Robot Model
+### 4. Simplified Robot Model
 **Decision**: Use geometric primitives instead of full mesh loading
 **Reasoning**:
 - Faster implementation
@@ -274,37 +304,10 @@ Control and manipulate the robotic arm.
 - Sufficient for demonstration
 - Can be extended to full URDF parsing
 
-## Key Technical Implementations
-
-### 1. **360° Camera Rotation**
-- Uses angle wrapping to prevent gimbal lock
-- Smooth interpolation between target angles
-- Momentum-based physics for natural feel
-
-### 2. **Precise Annotation Rendering**
-- Direct 4-corner rectangle rendering (no convex hull)
-- Proper depth testing and blending
-- Model-space coordinate storage for consistency
-
-### 3. **Robot Forward Kinematics**
-- Accurate DH parameter-based calculations
-- Cascading transformations through joint chain
-- Real-time updates on joint changes
-
-### 4. **Optimized Rendering Pipeline**
-- Separate shaders for room, annotations, and robot
-- Vertex buffer objects for efficient data transfer
-- Render-on-demand to save battery
-
-### 5. **Gesture Recognition**
-- Multi-touch gesture detection
-- Velocity tracking for momentum
-- Smooth interpolation for camera movements
-
 ## Known Limitations & Future Enhancements
 
 ### Current Limitations
-1. **Robot Meshes**: Uses geometric primitives instead of actual DAE/STL meshes
+1. **Annotations**: Inaccurate annotation area selection 
 2. **Annotation Shapes**: Only rectangular selections (no freeform polygons)
 3. **Performance**: Very large point clouds (>1M points) may cause frame drops
 4. **URDF Integration**: URDF parser exists but not fully integrated with renderer
@@ -318,89 +321,47 @@ Control and manipulate the robotic arm.
    - Export annotations to JSON/CSV
    - Export robot poses
    - Scene screenshots
-6. **Cloud Integration**: 
-   - Sync annotations across devices
-   - Collaborative annotation
-7. **Advanced Annotations**:
+6. **Advanced Annotations**:
    - Freeform polygon selection
    - 3D volume annotations
    - Annotation notes and metadata
-8. **Performance Optimizations**:
-   - Level-of-detail (LOD) for large models
-   - Frustum culling
-   - Octree spatial indexing
 
-## Performance Considerations
-
-- **Point Cloud Optimization**: Uses vertex buffer objects for efficient rendering
-- **Annotation Batching**: All annotations rendered in single draw call
-- **Lazy Loading**: Robot model loaded only when needed
-- **Database Indexing**: Room database with proper indices
-- **Render on Demand**: Only redraws when necessary
-
-## Testing
-
-### Manual Testing Checklist
-
-#### View Mode
-- [ ] Room model loads and displays correctly
-- [ ] 360° camera rotation works in all directions
-- [ ] Pan controls work smoothly (touch and D-pad)
-- [ ] Zoom in/out works (pinch and buttons)
-- [ ] Double-tap resets camera to original position
-- [ ] Fling gesture creates momentum
-- [ ] Panel toggle button shows/hides controls
-- [ ] No gimbal lock at any angle
-
-#### Annotation Mode
-- [ ] Start annotation button activates selection mode
-- [ ] Type selection dialog appears
-- [ ] Drag selection creates visible rectangle
-- [ ] Annotations save to database
-- [ ] Annotations render with correct colors
-- [ ] Annotations persist across app restarts
-- [ ] Annotation list displays all saved items
-- [ ] Delete button removes annotations
-- [ ] No random shapes appear (4-corner rectangles only)
-
-#### Robot Mode
-- [ ] Robot toggle button shows/hides robot and panels
-- [ ] Robot renders correctly with all links
-- [ ] Movement D-pad moves robot in correct directions
-- [ ] Rotation buttons rotate robot by 15°
-- [ ] Reset button returns robot to default position
-- [ ] Joint control panel opens/closes
-- [ ] All 6 joint sliders work correctly
-- [ ] Joint angles display in degrees
-- [ ] Reset pose button resets all joints to 0°
-- [ ] Sliders reset to 0 when reset pose is clicked
-- [ ] Forward kinematics calculations are accurate
-
-#### General
-- [ ] App doesn't crash on device rotation
-- [ ] Database migrations work correctly
-- [ ] No memory leaks during extended use
-- [ ] Smooth 60 FPS rendering
-- [ ] Bottom navigation switches modes correctly
-- [ ] Top bar displays correct mode name
 
 ## Screenshots
 
 ### View Mode
-![View Mode](screenshots/view_mode.png)
+
 *3D room visualization with camera controls*
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b5171fc9-39ff-4a81-b1a8-ed2baecd1133" height="600" width="150">
+</p>
+
+
 ### Annotation Mode
-![Annotation Mode](screenshots/annotation_mode.png)
-*Surface annotation with type selection*
+
+*Annotation with type selection and Custom Creation*
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/37250c14-ea4e-4557-83c5-b4f0983f80fd" height="600" width="150">
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d20385ce-a398-4113-8e97-258e54598069" height="600" width="150">
+</p>
+
+
 
 ### Robot Mode
-![Robot Mode](screenshots/robot_mode.png)
+
 *Robot control with movement and joint panels*
 
-## Video Demo
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/de051190-5ddc-48f7-ad85-f14fd63a96f3" height="600" width="150">
+</p>
 
-[Link to demo video]
+## Video Demo
+*Demo* : https://drive.google.com/file/d/1kxhNg01LnlIQdmp-B9B25PelJ0C4w7AY/view?usp=sharing
 
 ## Build Information
 
@@ -410,43 +371,3 @@ Control and manipulate the robotic arm.
 - **Version**: 1.0
 - **Build Tools**: Gradle 8.x with Kotlin DSL
 
-## Contributing
-
-Contributions are welcome! Please follow these guidelines:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### Code Style
-- Follow Kotlin coding conventions
-- Use meaningful variable and function names
-- Add comments for complex logic
-- Keep functions small and focused
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-**Developer**: Prince Maurya
-**Email**: [your-email@example.com]
-**GitHub**: [@princemaurya](https://github.com/princemaurya)
-
-## Acknowledgments
-
-- **Universal Robots** - UR10e robot specifications and URDF format
-- **Android OpenGL ES** - Graphics rendering documentation
-- **Jetpack Compose** - Modern UI toolkit
-- **Scaniverse** - 3D scanning technology for PLY models
-- **Hilt/Dagger** - Dependency injection framework
-- **Room Database** - Local data persistence
-
-## Project Status
-
-🟢 **Active Development** - Regular updates and improvements
-
-Last Updated: October 2024
